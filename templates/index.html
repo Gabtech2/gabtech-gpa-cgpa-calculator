@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GABTECH | GPA & CGPA Calculator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="/" class="brand">
+            <span class="brand-icon">G</span>
+            GABTECH
+        </a>
+
+        <a href="{{ url_for('dashboard') }}"
+           class="nav-link">
+            Student Workspace
+        </a>
+    </nav>
+
+    <main class="hero">
+
+        <div class="hero-content">
+
+            <span class="eyebrow">
+                YOUR ACADEMIC COMPANION
+            </span>
+
+            <h1>
+                Take control of your
+                <span class="gradient-text">
+                    academic performance.
+                </span>
+            </h1>
+
+            <p>
+                Calculate your GPA and CGPA, manage your
+                semester results and understand your academic
+                performance with powerful statistics.
+            </p>
+
+            <div class="hero-actions">
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="btn btn-primary">
+                    Open My Workspace →
+                </a>
+
+                <a href="#features"
+                   class="btn btn-outline">
+                    Explore Features
+                </a>
+
+            </div>
+
+            <div class="hero-note">
+                <span>✓</span> Simple and easy to use
+                <span>✓</span> Automatic calculations
+                <span>✓</span> Saved academic records
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="preview-card">
+
+                <div class="preview-top">
+                    <span>Academic Overview</span>
+                    <span class="status-dot"></span>
+                </div>
+
+                <div class="preview-gpa">
+                    <small>Sample CGPA</small>
+                    <h2>4.75<span>/5.00</span></h2>
+                    <span class="performance-tag">
+                        Excellent performance
+                    </span>
+                </div>
+
+                <div class="preview-stats">
+
+                    <div>
+                        <small>Semester GPA</small>
+                        <strong>4.60</strong>
+                    </div>
+
+                    <div>
+                        <small>Credit Units</small>
+                        <strong>21</strong>
+                    </div>
+
+                </div>
+
+                <div class="preview-progress">
+                    <div class="progress-heading">
+                        <span>Academic progress</span>
+                        <span>95%</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <section class="features" id="features">
+
+        <div class="section-heading">
+            <span class="eyebrow">WHAT YOU CAN DO</span>
+            <h2>Everything you need in one place.</h2>
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+                <span class="feature-icon">01</span>
+                <h3>GPA Calculator</h3>
+                <p>
+                    Calculate your semester GPA using
+                    course scores and credit units.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">02</span>
+                <h3>CGPA Calculator</h3>
+                <p>
+                    Track your cumulative academic
+                    performance across semesters.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">03</span>
+                <h3>Performance Reports</h3>
+                <p>
+                    Understand your academic progress
+                    through visual statistics.
+                </p>
+            </div>
+
+            <div class="feature-card">
+                <span class="feature-icon">04</span>
+                <h3>Academic Records</h3>
+                <p>
+                    Keep your courses, semesters and
+                    results organized in one workspace.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>
+            © 2026 GABTECH GPA & CGPA Calculator.
+            Built with Python.
+        </p>
+    </footer>
+
+</body>
+</html>

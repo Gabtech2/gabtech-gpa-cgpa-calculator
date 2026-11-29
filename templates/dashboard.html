@@ -1,0 +1,753 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Dashboard | GABTECH</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <a href="/" class="brand">
+                <span class="brand-icon">G</span>
+                GABTECH
+            </a>
+
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <a href="#overview" class="sidebar-link active">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="#profile" class="sidebar-link">
+                <span>♙</span> My Profile
+            </a>
+
+            <a href="#semesters" class="sidebar-link">
+                <span>▤</span> Academic Records
+            </a>
+
+            <a href="#add-semester" class="sidebar-link">
+                <span>＋</span> Add Semester
+            </a>
+
+            <a href="#analytics" class="sidebar-link">
+                <span>📈</span> Analytics & Reports
+            </a>
+
+            <div class="sidebar-footer">
+                <p>GABTECH Academic Tools</p>
+                <small>Python-powered application</small>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+
+                <div>
+                    <span class="eyebrow">STUDENT WORKSPACE</span>
+                    <h1>Dashboard</h1>
+                </div>
+
+                <a href="/" class="btn btn-outline">
+                    Home
+                </a>
+
+            </header>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            <!-- OVERVIEW -->
+
+            <section id="overview">
+
+                <div class="welcome-banner">
+
+                    <div>
+                        <span class="eyebrow">
+                            YOUR ACADEMIC JOURNEY
+                        </span>
+
+                        <h2>
+                            Welcome,
+                            {{ student.full_name or "Student" }}!
+                        </h2>
+
+                        <p>
+                            Here's an overview of your academic performance.
+                        </p>
+                    </div>
+
+                    <div class="welcome-icon">🎓</div>
+
+                </div>
+
+                <!-- STATISTICS -->
+
+                {% set total_courses = namespace(value=0) %}
+
+                {% for record in records %}
+                    {% set total_courses.value =
+                        total_courses.value + record.courses|length %}
+                {% endfor %}
+
+                {% set current_gpa = records[-1].gpa if records else 0 %}
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <span>Latest Semester GPA</span>
+
+                        <h2>{{ "%.2f"|format(current_gpa) }}</h2>
+
+                        <small>Out of 5.00</small>
+                    </div>
+
+                    <div class="stat-card accent">
+                        <span>Cumulative GPA</span>
+
+                        <h2>
+                            {{ "%.2f"|format(cgpa.cgpa if cgpa else 0) }}
+                        </h2>
+
+                        <small>Out of 5.00</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Total Credit Units</span>
+
+                        <h2>
+                            {{ cgpa.total_credit_units if cgpa else 0 }}
+                        </h2>
+
+                        <small>Across all semesters</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Registered Courses</span>
+
+                        <h2>{{ total_courses.value }}</h2>
+
+                        <small>All academic records</small>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ACADEMIC ANALYTICS -->
+
+            <section class="section" id="analytics">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Academic Analytics</h2>
+                        <p>Understand your academic performance.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Courses</p>
+                        <h3>{{ analytics.total_courses }}</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Passed Courses</p>
+                        <h3>{{ analytics.passed_courses }}</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Failed Courses</p>
+                        <h3>{{ analytics.failed_courses }}</h3>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Average Score</p>
+                        <h3>{{ analytics.average_score }}%</h3>
+                    </div>
+
+                </div>
+
+                <div class="analytics-grid">
+
+                    <div class="chart-card">
+                        <h3>Grade Distribution</h3>
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Semester GPA Performance</h3>
+                        <canvas id="gpaChart"></canvas>
+                    </div>
+
+                </div>
+
+                <div class="semester-card">
+                    <h3>Highest Performing Course</h3>
+
+                    {% if analytics.highest_course %}
+
+                        <p>
+                            <strong>
+                                {{ analytics.highest_course.course_code }}
+                            </strong>
+                            -
+                            {{ analytics.highest_course.course_title }}
+                        </p>
+
+                        <p>
+                            Score:
+                            {{ analytics.highest_course.score }}%
+                        </p>
+
+                        <p>
+                            Grade:
+                            {{ analytics.highest_course.grade }}
+                        </p>
+
+                    {% else %}
+
+                        <p>No course records available yet.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+
+            <!-- STUDENT PROFILE -->
+
+            <section class="content-section" id="profile">
+
+                <div class="section-heading dashboard-section-heading">
+
+                    <div>
+                        <span class="eyebrow">PERSONAL INFORMATION</span>
+                        <h2>Student Profile</h2>
+                    </div>
+
+                </div>
+
+                <form action="{{ url_for('profile_create') }}"
+                      method="POST"
+                      class="form-card">
+                     <!-- Security token prevents unauthorized cross-site submissions. -->
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label>Full Name</label>
+
+                            <input
+                                type="text"
+                                name="full_name"
+                                value="{{ student.full_name }}"
+                                placeholder="Enter your full name"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label>Department</label>
+
+                            <input
+                                type="text"
+                                name="department"
+                                value="{{ student.department }}"
+                                placeholder="e.g. Computer Science"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Institution</label>
+
+                            <input
+                                type="text"
+                                name="institution"
+                                value="{{ student.institution }}"
+                                placeholder="Enter institution"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Student Profile
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- ADD SEMESTER -->
+
+            <section class="content-section" id="add-semester">
+
+                <div class="section-heading dashboard-section-heading">
+
+                    <div>
+                        <span class="eyebrow">ACADEMIC MANAGEMENT</span>
+                        <h2>Create New Semester</h2>
+                    </div>
+
+                </div>
+
+                <form action="{{ url_for('semester_add') }}"
+                      method="POST"
+                      class="form-card">
+                      <!-- Security token prevents unauthorized cross-site submissions. -->
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-grid">
+
+
+                        <div class="form-group">
+
+                            <label>Academic Session</label>
+
+                            <input
+                                type="text"
+                                name="session"
+                                placeholder="e.g. 2025/2026"
+                                pattern="[0-9]{4}/[0-9]{4}"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Semester</label>
+
+                            <select name="semester" required>
+
+                                <option value="">
+                                    Select semester
+                                </option>
+
+                                <option value="First Semester">
+                                    First Semester
+                                </option>
+
+                                <option value="Second Semester">
+                                    Second Semester
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        + Create Semester
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- ACADEMIC RECORDS -->
+
+            <section class="content-section" id="semesters">
+
+                <div class="section-heading dashboard-section-heading">
+
+                    <div>
+                        <span class="eyebrow">YOUR RESULTS</span>
+                        <h2>Academic Records</h2>
+                    </div>
+
+                </div>
+
+                {% for record in records %}
+
+                    <div class="semester-card">
+
+                        <div class="semester-header">
+
+                            <div>
+                                <span class="eyebrow">
+                                    {{ record.session }}
+                                </span>
+
+                                <h3>{{ record.semester }}</h3>
+                            </div>
+
+                            <div class="semester-gpa">
+                                <small>Semester GPA</small>
+                                <strong>
+                                    {{ "%.2f"|format(record.gpa) }}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                        <div class="semester-summary">
+
+                            <span>
+                                Credit Units:
+                                {{ record.total_credit_units }}
+                            </span>
+
+                            <span>
+                                Quality Points:
+                                {{ record.total_quality_points }}
+                            </span>
+
+                        </div>
+
+                        <!-- COURSE TABLE -->
+
+                        <div class="table-wrapper">
+
+                            <table class="course-table">
+
+                                <thead>
+
+                                    <tr>
+                                        <th>Course Code</th>
+                                        <th>Course Title</th>
+                                        <th>Unit</th>
+                                        <th>Score</th>
+                                        <th>Grade</th>
+                                        <th>Actions</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    {% for course in record.courses %}
+
+                                        <tr>
+
+                                            <td>{{ course.course_code }}</td>
+
+                                            <td>{{ course.course_title }}</td>
+
+                                            <td>{{ course.credit_unit }}</td>
+
+                                            <td>{{ course.score }}</td>
+
+                                            <td>
+                                                <span class="grade-badge">
+                                                    {{ course.grade }}
+                                                </span>
+                                            </td>
+                                            <!-- Course editing and deletion -->
+                                            <td>
+                                                <details class="course-edit-details">
+                                                    <summary class="edit-course-btn">
+                                                        Edit
+                                                    </summary>
+
+                                                    <form
+                                                        action="{{ url_for('course_update') }}"
+                                                        method="POST"
+                                                    >
+                                                      <!-- Security token prevents unauthorized cross-site submissions. -->
+                                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                        <input
+                                                            type="hidden"
+                                                            name="session"
+                                                            value="{{ record.session }}"
+                                                        >
+
+                                                        <input
+                                                            type="hidden"
+                                                            name="semester"
+                                                            value="{{ record.semester }}"
+                                                        >
+
+                                                        <input
+                                                            type="hidden"
+                                                            name="original_course_code"
+                                                            value="{{ course.course_code }}"
+                                                        >
+
+                                                        <label>Course Code</label>
+                                                        <input
+                                                            type="text"
+                                                            name="course_code"
+                                                            value="{{ course.course_code }}"
+                                                            required
+                                                        >
+
+                                                        <label>Course Title</label>
+                                                        <input
+                                                            type="text"
+                                                            name="course_title"
+                                                            value="{{ course.course_title }}"
+                                                            required
+                                                        >
+
+                                                        <label>Credit Unit</label>
+                                                        <input
+                                                            type="number"
+                                                            name="credit_unit"
+                                                            value="{{ course.credit_unit }}"
+                                                            min="1"
+                                                            step="1"
+                                                            required
+                                                        >
+
+                                                        <label>Score</label>
+                                                        <input
+                                                            type="number"
+                                                            name="score"
+                                                            value="{{ course.score }}"
+                                                            min="0"
+                                                            max="100"
+                                                            step="any"
+                                                            required
+                                                        >
+
+                                                        <button type="submit">
+                                                            Save Changes
+                                                        </button>
+                                                    </form>
+                                                </details>
+
+                                                <form
+                                                    action="{{ url_for('course_delete') }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Delete this course?')"
+                                                >
+                                                    <!-- Security token prevents unauthorized cross-site submissions. -->
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="session"
+                                                        value="{{ record.session }}"
+                                                    >
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="semester"
+                                                        value="{{ record.semester }}"
+                                                    >
+
+                                                    <input
+                                                        type="hidden"
+                                                        name="course_code"
+                                                        value="{{ course.course_code }}"
+                                                    >
+
+                                                    <button
+                                                        type="submit"
+                                                        class="delete-btn"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+
+                                        </tr>
+
+                                    {% else %}
+
+                                        <tr>
+                                            <td colspan="6">
+                                                No courses registered yet.
+                                            </td>
+                                        </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <!-- ADD COURSE FORM -->
+
+                        <div class="add-course-area">
+
+                            <h4>Add Course</h4>
+
+                            <form
+                                action="{{ url_for('course_add') }}"
+                                method="POST"
+                                class="form-grid course-form"
+                            >
+                                <!-- Security token prevents unauthorized cross-site submissions. -->
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                <input
+                                    type="hidden"
+                                    name="session"
+                                    value="{{ record.session }}"
+                                >
+
+                                <input
+                                    type="hidden"
+                                    name="semester"
+                                    value="{{ record.semester }}"
+                                >
+
+                                <div class="form-group">
+
+                                    <label>Course Code</label>
+
+                                    <input
+                                        type="text"
+                                        name="course_code"
+                                        placeholder="CSC101"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>Course Title</label>
+
+                                    <input
+                                        type="text"
+                                        name="course_title"
+                                        placeholder="Introduction to Computing"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>Credit Unit</label>
+
+                                    <input
+                                        type="number"
+                                        name="credit_unit"
+                                        min="1"
+                                        step="1"
+                                        placeholder="3"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="form-group">
+
+                                    <label>Score</label>
+
+                                    <input
+                                        type="number"
+                                        name="score"
+                                        min="0"
+                                        max="100"
+                                        step="any"
+                                        placeholder="85"
+                                        required
+                                    >
+
+                                </div>
+
+                                <div class="form-group form-submit">
+
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary"
+                                    >
+                                        + Add Course
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state">
+
+                        <h3>No academic records yet.</h3>
+
+                        <p>
+                            Create your first semester to begin
+                            managing your results.
+                        </p>
+
+                        <a href="#add-semester"
+                           class="btn btn-primary">
+                            Create First Semester
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+            <footer class="dashboard-footer">
+
+                <p>
+                    © 2026 GABTECH GPA & CGPA Calculator.
+                    Built with Python and Flask.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const analyticsData = {{ analytics | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>

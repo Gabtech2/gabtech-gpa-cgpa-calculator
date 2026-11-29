@@ -1,0 +1,59 @@
+# =========================================================
+# Python virtual environments
+# =========================================================
+venv/
+.venv/
+env/
+ENV/
+
+# =========================================================
+# Python bytecode and cache files
+# =========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# =========================================================
+# Environment variables and secrets
+# =========================================================
+.env
+.env.*
+!.env.example
+
+# =========================================================
+# Local editor and operating-system files
+# =========================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# =========================================================
+# Student workspace data
+# Keep only the placeholder file so Git can preserve the
+# workspace directory structure without uploading records.
+# =========================================================
+storage/workspaces/*
+!storage/workspaces/.gitkeep
+storage/workspaces/backups/
+
+# Legacy/local student data and temporary files
+storage/students.json
+storage/*.tmp
+storage/**/*.tmp
+
+# =========================================================
+# Private project documentation
+# This file is for the developer's personal reference only.
+# =========================================================
+
+
+# =========================================================
+# Test and coverage output
+# =========================================================
+.coverage
+htmlcov/
