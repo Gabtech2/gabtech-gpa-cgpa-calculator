@@ -6,7 +6,7 @@ results, calculate GPA and CGPA using a five-point grading system, and
 review performance through a dashboard.
 
 > **Status:** Core application and local integration tests have been
-> completed. GitHub setup and public deployment are still pending.
+> completed. GitHub setup and public deployment are completed.
 
 ## Features
 
